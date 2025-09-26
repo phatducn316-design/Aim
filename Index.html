@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tạo chứng chỉ</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      width: 320px;
+    }
+    h2 { text-align: center; margin-bottom: 20px; }
+    label { display: block; margin: 10px 0 5px; }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Tạo chứng chỉ</h2>
+    <form id="certForm">
+      <label for="password">Mật khẩu:</label>
+      <input type="password" id="password" required>
+
+      <label for="expiry">Ngày hết hạn:</label>
+      <input type="date" id="expiry" required>
+
+      <button type="submit">Tạo file ZIP</button>
+    </form>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+  <script>
+    document.getElementById("certForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const pass = document.getElementById("password").value;
+      const expiry = document.getElementById("expiry").value;
+
+      let zip = new JSZip();
+      zip.file("private.key", "Fake Private Key\nPassword: " + pass);
+      zip.file("certificate.crt", "Fake Certificate\nExpiry: " + expiry);
+      zip.file("certificate.p12", "Fake P12 Bundle\nPassword: " + pass);
+
+      const content = await zip.generateAsync({type:"blob"});
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(content);
+      link.download = "certificates.zip";
+      link.click();
+    });
+  </script>
+</body>
+</html>
